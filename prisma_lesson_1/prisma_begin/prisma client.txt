@@ -1,0 +1,57 @@
+prisma set up for postgresql
+
+npm init -y 
+npm install express dotenv
+npm install @prisma/client @prisma/adapter-pg pg
+npm install -D prisma
+npm install --save-dev nodemon
+npm install -D nodemon
+
+after the generate of prisma folder and prisma.config.ts 
+change the prisma.config.ts to prisma.config.js for javascipt vanilla code
+
+npm prisma init
+this inialize the folder creates .env, .gitignore and such
+
+in the env file
+a generated DATABASE_URL=
+
+congfigure the prisma/schema.prisma
+
+generator client {
+	provide = 'prisma-client,' // add js at last of like this: prisma-client-js
+	output = '../generated/prisma' //this were located the migrate file models
+}
+
+datasource db {
+	provider = 'postgres' //what type of database
+}
+
+//if creates a new model database example
+
+model User {	//this the table name of the database
+	id	Int	@id @default(autoincrement()) 	//@for what would be require
+	name	String 	//you add String? the question is used a optional want to add the name
+	email 	String 	@unique		//unique means only one when we add another same email it would error return
+}
+
+//migrate the model so that it will save and added to the postgresql
+
+npx prisma migrate dev --name init
+
+//create a dabase root for accessing the prisma
+in the folder src => config => Postgres.js
+
+const {PrismaClient} = require("@prisma/client")
+const {PrismaPg} = require("@prisma/adapter-pg")
+const {Pool} = require("pg")
+
+const pool = new Pool({
+	connectionString: process.env.DATABASE_URL
+});
+
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({adapter})
+
+//export for use in the controller
+module.exports = prisma
